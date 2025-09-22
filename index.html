@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistants in Banking: An L&D Architect's Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e6e6e6; /* New light grey */
+        }
+        .main-container {
+            display: flex;
+            gap: 2rem;
+            flex-direction: column;
+        }
+        @media (min-width: 768px) {
+            .main-container {
+                flex-direction: row;
+            }
+        }
+        .bot-list-item {
+            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, transform 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .bot-list-item:hover {
+            background-color: #fee2e2; /* Light red */
+            color: #991b1b; /* Darker red */
+            transform: translateX(4px);
+        }
+        .bot-list-item.active {
+            background-color: #ed0000; /* Main Red */
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .bot-list-item.active:hover {
+             background-color: #dc2626; /* Darker Red */
+             transform: translateX(0);
+        }
+        .content-panel {
+            transition: opacity 0.4s ease-in-out;
+        }
+        .accent-heading {
+            color: #ed0000;
+        }
+    </style>
+</head>
+<body class="text-black p-4 sm:p-6 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-black mb-2">AI Assistants in Banking</h1>
+            <p class="text-lg text-gray-700">An L&D Architect's guide to building strategic AI solutions.</p>
+        </header>
+
+        <div class="main-container">
+            <!-- Left Panel: Bot Selection List -->
+            <aside class="w-full md:w-1/3 lg:w-1/4">
+                <h2 class="text-xl font-bold text-black mb-4 px-2">Select an Assistant Type</h2>
+                <nav id="bot-list" class="space-y-2">
+                    <!-- Bot list items will be injected here by JS -->
+                </nav>
+            </aside>
+
+            <!-- Right Panel: Dynamic Content Display -->
+            <main id="content-panel" class="w-full md:w-2/3 lg:w-3/4 bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-200">
+                <!-- Content will be injected here by JS -->
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const botData = [
+            {
+                id: 'conversational',
+                name: 'Conversational Assistant',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>`,
+                title: 'Customer Query Simulator',
+                description: "This assistant simulates customer interactions for frontline staff. A trainee can practise responding to common customer queries like, 'I've been sent a new card but my PIN hasn't arrived, what should I do?' or 'Can you explain the new daily transfer limits?' in a safe, repeatable environment.",
+                architectRole: "You architect the conversation scenarios. You define the customer's persona (e.g., 'calm,' 'frustrated,' 'confused'), their specific problem, and the key compliance points and service standards the employee must cover in their response."
+            },
+            {
+                id: 'synthesis',
+                name: 'Synthesis Assistant',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>`,
+                title: 'Regulatory Change Analyst',
+                description: "When APRA or ASIC releases a new 200-page regulatory guide, you feed it to this AI tool. The tool's task is to synthesise it into a 3-page summary detailing the key impacts on frontline staff and the specific changes required for internal training materials.",
+                architectRole: "You write the prompt that directs the synthesis, asking it to specifically identify behavioural changes, new compliance obligations, and potential knowledge gaps that the L&D team needs to address."
+            },
+            {
+                id: 'research',
+                name: 'Research Assistant',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>`,
+                title: 'Competitive Intelligence Assistant',
+                description: "You can task this assistant with researching a competitor's new home loan product. It can scan their website, PDS, and recent news to provide a detailed report on their interest rates, fees, and marketing strategy.",
+                architectRole: "You act as the Head of Research, defining the exact parameters and structure for the report. Your prompt ensures the AI focuses on the specific data points your mortgage brokers need to be trained on."
+            },
+            {
+                id: 'personal',
+                name: 'Personal Assistant (Feedback)',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>`,
+                title: 'Customer Conversation Coach',
+                description: "A relationship manager can paste a transcript of a client conversation into this AI tool. The assistant, trained on the bank's service excellence framework, provides instant, private feedback on their tone, empathy, and adherence to responsible lending obligations.",
+                architectRole: "You are the architect of the bank's 'service excellence' model within the AI. You use prompt engineering and examples to teach the assistant what 'good' looks like, ensuring its feedback is constructive and aligned with bank values."
+            },
+            {
+                id: 'validation',
+                name: 'Validation or QA Assistant',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+                title: 'Learning Impact Validator',
+                description: "After a training program, the L&D team can input raw learner feedback, including quantitative scores (e.g., Net Promoter Score) and qualitative comments. The assistant analyses both datasets to produce a holistic evaluation of the course's effectiveness, identifying strengths and areas for improvement.",
+                architectRole: "You architect the analysis framework. You instruct the assistant on how to categorise qualitative comments into key themes (e.g., 'Facilitator,' 'Content Relevance,' 'Pacing'), analyse sentiment, and correlate these findings with quantitative data to provide a validated, evidence-based recommendation."
+            },
+            {
+                id: 'wellbeing',
+                name: 'Well-being Assistant',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>`,
+                title: 'Burnout Prevention Coach',
+                description: "A confidential assistant for high-pressure roles like traders or call-centre staff. It can offer on-demand, approved stress-management techniques and resilience-building exercises.",
+                architectRole: "In partnership with HR and mental health experts, you would design the assistant's conversational flow, ensure its advice is safe and helpful, and build in clear triggers for it to recommend human support (like an EAP) when a conversation requires it."
+            },
+            {
+                id: 'podcast',
+                name: 'Podcast Assistant',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>`,
+                title: 'Market Wrap-up Podcast',
+                description: "This assistant takes daily internal market analysis reports and converts them into a 3-minute audio summary. It enables wealth managers and traders to get vital updates on-the-go, ensuring they are always informed of market movements.",
+                architectRole: "You define the persona of the podcast host (e.g., 'professional financial news anchor'), the structure of the audio summary, and the key data points to be extracted from the source documents. You architect the 'what' and 'how' of the broadcast."
+            },
+            {
+                id: 'imagegen',
+                name: 'Image Generation Assistant',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`,
+                title: 'Brand Compliance Visual Creator',
+                description: "This tool generates custom images for internal presentations that are guaranteed to be brand-compliant. An L&D professional can request, 'An image for a presentation on retirement planning, featuring a happy older couple, in the official bank brand colours.'",
+                architectRole: "You architect the tool's creative constraints. You would fine-tune the AI on the bank's style guide, logo usage rules, and examples of on-brand imagery to ensure all outputs are professional and compliant."
+            },
+            {
+                id: 'brain',
+                name: 'Brain Assistant (Innovation)',
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>`,
+                title: 'Personalised Development Planner',
+                description: "An L&D professional uses this assistant to design a bespoke development plan for an employee transitioning from Supervisor to Manager. By providing the individual's role, goals, and key competency gaps, the assistant generates a structured, multi-faceted learning pathway.",
+                architectRole: "You architect the leadership development framework. You instruct the assistant on the core managerial competencies to assess, provide a menu of learning modalities to choose from (e.g., mentoring, project-based learning, formal courses), and define the structure of the final plan, ensuring it is actionable and aligned with organisational goals."
+            }
+        ];
+
+        const botListEl = document.getElementById('bot-list');
+        const contentPanelEl = document.getElementById('content-panel');
+
+        function renderContent(bot) {
+            contentPanelEl.style.opacity = 0;
+            setTimeout(() => {
+                contentPanelEl.innerHTML = `
+                    <h2 class="text-3xl font-bold text-black mb-2">${bot.title}</h2>
+                    <p class="text-gray-500 mb-6 font-semibold">${bot.name}</p>
+                    
+                    <h3 class="text-xl font-bold accent-heading mb-2">Banking Application</h3>
+                    <p class="mb-6 text-gray-700 leading-relaxed">${bot.description}</p>
+                    
+                    <h3 class="text-xl font-bold accent-heading mb-2">The L&D Architect's Role</h3>
+                    <p class="text-gray-700 leading-relaxed">${bot.architectRole}</p>
+                `;
+                contentPanelEl.style.opacity = 1;
+            }, 200); // match half of the transition duration
+        }
+
+        function setActiveItem(itemId) {
+            const listItems = document.querySelectorAll('.bot-list-item');
+            listItems.forEach(item => {
+                if (item.dataset.id === itemId) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        botData.forEach(bot => {
+            const item = document.createElement('a');
+            item.className = 'bot-list-item flex items-center p-3 rounded-lg text-gray-700';
+            item.dataset.id = bot.id;
+            item.innerHTML = `${bot.icon} <span>${bot.name}</span>`;
+            item.addEventListener('click', () => {
+                const selectedBot = botData.find(b => b.id === bot.id);
+                renderContent(selectedBot);
+                setActiveItem(bot.id);
+            });
+            botListEl.appendChild(item);
+        });
+
+        // Initial load
+        if (botData.length > 0) {
+            renderContent(botData[0]);
+            setActiveItem(botData[0].id);
+        }
+
+    </script>
+</body>
+</html>
+
+
+
+
+
